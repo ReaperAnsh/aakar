@@ -7,6 +7,8 @@ Main application entry point that integrates both modules:
 1. Hyper-Local Business Feasibility Report
 2. Smart Financial Calculator & Scheme Router
 """
+from fastapi import FastAPI
+app = FastAPI()
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 import json
