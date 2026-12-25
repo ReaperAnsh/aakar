@@ -7,7 +7,8 @@ Main application entry point that integrates both modules:
 1. Hyper-Local Business Feasibility Report
 2. Smart Financial Calculator & Scheme Router
 """
-
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel, Field
 import json
 import os
 from typing import Dict, List, Optional, Tuple
@@ -362,6 +363,58 @@ def display_financial_plan(plan: Dict, show_plots: bool = False):
             print("\n[Note: Install matplotlib for visualizations: pip install matplotlib]")
         except Exception as e:
             print(f"\n[Warning: Could not generate plots: {str(e)}]")
+
+# ==========================================
+# FASTAPI APPLICATION FOR VERCEL
+# ==========================================
+
+app = FastAPI(
+    title="AI-Driven Rural Business Advisory Assistant",
+    description="Hyper-local business feasibility and financial advisory API",
+    version="1.0.0"
+)
+
+
+class AnalysisRequest(BaseModel):
+    geographic_location: str
+    available_margin_capital: float = Field(gt=0, le=500000)
+    proposed_business_category: str
+
+
+@app.get("/")
+async def home():
+    return {
+        "message": "Rural Business Advisory API is running",
+        "status": "success"
+    }
+
+
+@app.get("/health")
+async def health():
+    return {"status": "healthy"}
+
+
+@app.post("/analyze")
+async def analyze_business(request: AnalysisRequest):
+
+    try:
+        user_input = UserInput(
+            geographic_location=request.geographic_location,
+            available_margin_capital=request.available_margin_capital,
+            proposed_business_category=request.proposed_business_category
+        )
+
+        assistant = BusinessAdvisoryAssistant()
+
+        report = assistant.generate_comprehensive_report(user_input)
+
+        return report
+
+    except Exception as e:
+        raise HTTPException(
+            status_code=500,
+            detail=str(e)
+        )
 
 
 if __name__ == "__main__":
